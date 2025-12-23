@@ -1,0 +1,1755 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎸 Banda del Norte Simulator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: #fff;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .header {
+            background: rgba(0,0,0,0.5);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .user-section {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            font-size: 14px;
+        }
+
+        .main-content {
+            flex: 1;
+            overflow-y: auto;
+            padding-bottom: 80px;
+        }
+
+        .stats-compact {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            padding: 15px;
+            background: rgba(0,0,0,0.3);
+        }
+
+        .stat-small {
+            background: rgba(255,255,255,0.05);
+            padding: 12px;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .stat-label {
+            font-size: 11px;
+            opacity: 0.7;
+            margin-bottom: 3px;
+        }
+
+        .stat-value {
+            font-size: 18px;
+            font-weight: bold;
+            color: #ffd700;
+        }
+
+        .container {
+            padding: 15px;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* TAB: JUEGO */
+        .click-section {
+            text-align: center;
+            padding: 30px 0;
+        }
+
+        .click-btn {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border: 5px solid #fff;
+            font-size: 70px;
+            cursor: pointer;
+            transition: all 0.1s;
+            box-shadow: 0 10px 30px rgba(245, 87, 108, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+        }
+
+        .click-btn:active {
+            transform: scale(0.92);
+        }
+
+        .click-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 15px 40px rgba(245, 87, 108, 0.7);
+        }
+
+        .per-click {
+            margin-top: 20px;
+            font-size: 20px;
+            color: #ffd700;
+            opacity: 0.9;
+        }
+
+        .progress-bar {
+            margin-top: 20px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            height: 8px;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #4caf50, #8bc34a);
+            height: 100%;
+            transition: width 0.3s;
+            width: 0%;
+        }
+
+        .progress-text {
+            text-align: center;
+            margin-top: 5px;
+            font-size: 12px;
+            opacity: 0.7;
+        }
+
+        .band-members {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        .member {
+            background: rgba(255,255,255,0.05);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            border: 2px solid rgba(255,255,255,0.1);
+            transition: all 0.3s;
+        }
+
+        .member.active {
+            border-color: #4caf50;
+            background: rgba(76, 175, 80, 0.15);
+        }
+
+        .member-icon {
+            font-size: 30px;
+            margin-bottom: 5px;
+        }
+
+        .member-name {
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .autoclick-info {
+            background: rgba(76, 175, 80, 0.2);
+            border: 2px solid rgba(76, 175, 80, 0.5);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .autoclick-info.active {
+            background: linear-gradient(135deg, #4caf50 0%, #45a049 100%);
+            border: 2px solid #4caf50;
+            box-shadow: 0 0 20px rgba(76, 175, 80, 0.5);
+        }
+
+        .event-popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 400px;
+            width: 90%;
+            z-index: 3000;
+            text-align: center;
+            border: 3px solid #ffd700;
+            animation: popIn 0.5s;
+        }
+
+        @keyframes popIn {
+            from {
+                transform: translate(-50%, -50%) scale(0.5);
+                opacity: 0;
+            }
+            to {
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 1;
+            }
+        }
+
+        .event-icon {
+            font-size: 60px;
+            margin-bottom: 15px;
+        }
+
+        .event-title {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .event-desc {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 15px;
+        }
+
+        .event-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .event-buttons button {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        /* TAB: MISIONES */
+        .mission-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .mission-item {
+            background: rgba(255,255,255,0.05);
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: all 0.3s;
+        }
+
+        .mission-item:hover:not(.completed):not(.locked) {
+            background: rgba(255,255,255,0.1);
+            border-color: #ffd700;
+        }
+
+        .mission-item.completed {
+            opacity: 0.5;
+            border-color: #4caf50;
+        }
+
+        .mission-item.locked {
+            opacity: 0.4;
+        }
+
+        .mission-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            gap: 10px;
+        }
+
+        .mission-icon {
+            font-size: 28px;
+            flex-shrink: 0;
+        }
+
+        .mission-info {
+            flex: 1;
+            text-align: left;
+        }
+
+        .mission-name {
+            font-weight: bold;
+            margin-bottom: 3px;
+        }
+
+        .mission-desc {
+            font-size: 12px;
+            opacity: 0.7;
+            margin-bottom: 8px;
+        }
+
+        .mission-reward {
+            font-size: 13px;
+            color: #ffd700;
+        }
+
+        .mission-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 8px 15px;
+            border-radius: 8px;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 12px;
+            transition: all 0.2s;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .mission-btn:hover:not(:disabled) {
+            transform: scale(1.05);
+        }
+
+        .mission-btn:disabled {
+            background: #666;
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* TAB: POWERUPS */
+        .powerup-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .powerup-item {
+            background: rgba(255,255,255,0.05);
+            padding: 15px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: all 0.3s;
+        }
+
+        .powerup-item:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .powerup-info {
+            flex: 1;
+        }
+
+        .powerup-name {
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 5px;
+        }
+
+        .powerup-desc {
+            font-size: 12px;
+            opacity: 0.7;
+        }
+
+        .powerup-btn {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            padding: 8px 15px;
+            border-radius: 8px;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 12px;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .powerup-btn:hover:not(:disabled) {
+            transform: scale(1.05);
+        }
+
+        .powerup-btn:disabled {
+            background: #666;
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .powerup-timer {
+            font-size: 11px;
+            opacity: 0.7;
+            margin-top: 5px;
+        }
+
+        /* TAB: REDES SOCIALES */
+        .social-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .social-item {
+            background: rgba(255,255,255,0.05);
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .social-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .social-icon {
+            font-size: 24px;
+        }
+
+        .social-name {
+            font-weight: bold;
+        }
+
+        .social-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            font-size: 12px;
+            opacity: 0.7;
+            margin: 10px 0;
+        }
+
+        .social-stat {
+            background: rgba(0,0,0,0.2);
+            padding: 8px;
+            border-radius: 6px;
+        }
+
+        .social-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .social-btn {
+            flex: 1;
+            padding: 8px;
+            border: none;
+            border-radius: 6px;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 12px;
+            transition: all 0.2s;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .social-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        /* TAB: MEJORAS */
+        .upgrade-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .upgrade-item {
+            background: rgba(255,255,255,0.05);
+            padding: 15px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: all 0.3s;
+        }
+
+        .upgrade-item:hover {
+            background: rgba(255,255,255,0.08);
+            border-color: rgba(255,255,255,0.2);
+        }
+
+        .upgrade-info {
+            flex: 1;
+        }
+
+        .upgrade-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .upgrade-level {
+            font-size: 12px;
+            opacity: 0.6;
+        }
+
+        .upgrade-cost {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 8px 15px;
+            border-radius: 8px;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+            white-space: nowrap;
+            transition: all 0.2s;
+            min-width: 100px;
+            text-align: center;
+        }
+
+        .upgrade-cost:hover:not(:disabled) {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .upgrade-cost:disabled {
+            background: #666;
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+
+        /* TAB: COLABORACIONES */
+        .colab-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .colab-item {
+            background: rgba(255,255,255,0.05);
+            padding: 15px;
+            border-radius: 12px;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .colab-item:hover:not(.locked):not(.completed) {
+            background: rgba(255,255,255,0.1);
+            border-color: #ffd700;
+            transform: translateX(5px);
+        }
+
+        .colab-item.locked,
+        .colab-item.completed {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .colab-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .colab-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+        }
+
+        .colab-bonus {
+            color: #4caf50;
+        }
+
+        .colab-status {
+            color: #ffd700;
+        }
+
+        /* TAB: RANKING */
+        .ranking-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .ranking-item {
+            background: rgba(255,255,255,0.05);
+            padding: 12px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .ranking-pos {
+            font-weight: bold;
+            font-size: 18px;
+            min-width: 35px;
+            text-align: center;
+        }
+
+        .ranking-pos.gold { color: #ffd700; }
+        .ranking-pos.silver { color: #c0c0c0; }
+        .ranking-pos.bronze { color: #cd7f32; }
+
+        .ranking-info {
+            flex: 1;
+        }
+
+        .ranking-name {
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .ranking-stats {
+            font-size: 12px;
+            opacity: 0.7;
+        }
+
+        .ranking-value {
+            text-align: right;
+            color: #ffd700;
+            font-weight: bold;
+        }
+
+        /* BOTTOM NAVIGATION */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 70px;
+            background: rgba(0,0,0,0.8);
+            border-top: 2px solid rgba(255,255,255,0.1);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            backdrop-filter: blur(10px);
+            z-index: 100;
+            overflow-x: auto;
+        }
+
+        .nav-btn {
+            flex: 1;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: rgba(255,255,255,0.6);
+            border: none;
+            background: none;
+            font-family: inherit;
+            border-top: 3px solid transparent;
+            min-width: 60px;
+        }
+
+        .nav-btn.active {
+            color: #fff;
+            border-top-color: #ffd700;
+        }
+
+        .nav-btn:active {
+            transform: scale(0.95);
+        }
+
+        .nav-icon {
+            font-size: 24px;
+        }
+
+        .nav-label {
+            font-size: 10px;
+            font-weight: 500;
+        }
+
+        /* MODALES */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 400px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-title {
+            font-size: 24px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: none;
+            font-size: 16px;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: rgba(255,255,255,0.2);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .notification {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            z-index: 1000;
+            animation: slideIn 0.5s, slideOut 0.5s 3s;
+            max-width: 300px;
+            font-size: 14px;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideOut {
+            to {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+        }
+
+        @keyframes floatUp {
+            to {
+                transform: translateY(-80px);
+                opacity: 0;
+            }
+        }
+
+        .login-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+
+        .login-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        @media (max-width: 480px) {
+            .header {
+                padding: 12px 15px;
+            }
+
+            .logo {
+                font-size: 18px;
+            }
+
+            .click-btn {
+                width: 120px;
+                height: 120px;
+                font-size: 50px;
+            }
+
+            .stat-value {
+                font-size: 16px;
+            }
+
+            .nav-label {
+                font-size: 9px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">
+            <span>🎸</span>
+            <span>Banda Game</span>
+        </div>
+        <div class="user-section">
+            <span id="bandaName">Invitado</span>
+            <button class="login-button" id="btnLogin">Entrar</button>
+        </div>
+    </div>
+
+    <div class="stats-compact">
+        <div class="stat-small">
+            <div class="stat-label">💰 Dinero</div>
+            <div class="stat-value" id="dinero">0</div>
+        </div>
+        <div class="stat-small">
+            <div class="stat-label">⭐ Nivel</div>
+            <div class="stat-value" id="nivel">1</div>
+        </div>
+        <div class="stat-small">
+            <div class="stat-label">🔢 Fama</div>
+            <div class="stat-value" id="fama">0</div>
+        </div>
+        <div class="stat-small">
+            <div class="stat-label">💎 Total</div>
+            <div class="stat-value" id="dineroTotal">0</div>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <!-- TAB: JUEGO -->
+        <div class="tab-content active" id="tab-game">
+            <div class="container">
+                <div class="click-section">
+                    <button class="click-btn" id="clickBtn">🎤</button>
+                    <div class="per-click">+<span id="perClick">1</span> por clic</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                    <div class="progress-text">
+                        <span id="expText">0/100 XP</span>
+                    </div>
+
+                    <div class="band-members">
+                        <div class="member active">
+                            <div class="member-icon">🎸</div>
+                            <div class="member-name">Guitarrista</div>
+                        </div>
+                        <div class="member" id="member-acordeon">
+                            <div class="member-icon">🪗</div>
+                            <div class="member-name">Acordeonista</div>
+                        </div>
+                        <div class="member" id="member-bajo">
+                            <div class="member-icon">🎸</div>
+                            <div class="member-name">Bajista</div>
+                        </div>
+                        <div class="member" id="member-bateria">
+                            <div class="member-icon">🥁</div>
+                            <div class="member-name">Baterista</div>
+                        </div>
+                        <div class="member" id="member-teclado">
+                            <div class="member-icon">🎹</div>
+                            <div class="member-name">Tecladista</div>
+                        </div>
+                        <div class="member" id="member-musicos">
+                            <div class="member-icon">🎤</div>
+                            <div class="member-name">Cantante</div>
+                        </div>
+                    </div>
+
+                    <div class="autoclick-info" id="autoclickInfo">
+                        <div style="font-size: 12px;">Banda Incompleta</div>
+                        <div style="font-size: 14px; margin-top: 5px; opacity: 0.7;">Necesita 6 miembros para autoclick</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB: MISIONES -->
+        <div class="tab-content" id="tab-misiones">
+            <div class="container">
+                <div class="mission-list" id="misionesContainer"></div>
+            </div>
+        </div>
+
+        <!-- TAB: REDES SOCIALES -->
+        <div class="tab-content" id="tab-redes">
+            <div class="container">
+                <div class="social-list" id="redesContainer"></div>
+            </div>
+        </div>
+
+        <!-- TAB: POWERUPS -->
+        <div class="tab-content" id="tab-powerups">
+            <div class="container">
+                <div class="powerup-list" id="powerupsContainer"></div>
+            </div>
+        </div>
+
+        <!-- TAB: MEJORAS -->
+        <div class="tab-content" id="tab-upgrades">
+            <div class="container">
+                <div class="upgrade-list" id="upgradesContainer"></div>
+            </div>
+        </div>
+
+        <!-- TAB: COLABORACIONES -->
+        <div class="tab-content" id="tab-colaboraciones">
+            <div class="container">
+                <div class="colab-list" id="colaboracionesContainer"></div>
+            </div>
+        </div>
+
+        <!-- TAB: RANKING -->
+        <div class="tab-content" id="tab-ranking">
+            <div class="container">
+                <div class="ranking-list" id="rankingContainer"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- BOTTOM NAVIGATION -->
+    <div class="bottom-nav">
+        <button class="nav-btn active" data-tab="game">
+            <div class="nav-icon">🎮</div>
+            <div class="nav-label">Juego</div>
+        </button>
+        <button class="nav-btn" data-tab="misiones">
+            <div class="nav-icon">📋</div>
+            <div class="nav-label">Misiones</div>
+        </button>
+        <button class="nav-btn" data-tab="redes">
+            <div class="nav-icon">📱</div>
+            <div class="nav-label">Redes</div>
+        </button>
+        <button class="nav-btn" data-tab="powerups">
+            <div class="nav-icon">⚡</div>
+            <div class="nav-label">Powerups</div>
+        </button>
+        <button class="nav-btn" data-tab="upgrades">
+            <div class="nav-icon">🎸</div>
+            <div class="nav-label">Mejoras</div>
+        </button>
+        <button class="nav-btn" data-tab="colaboraciones">
+            <div class="nav-icon">🤝</div>
+            <div class="nav-label">Colab</div>
+        </button>
+        <button class="nav-btn" data-tab="ranking">
+            <div class="nav-icon">📊</div>
+            <div class="nav-label">Ranking</div>
+        </button>
+    </div>
+
+    <!-- MODALES -->
+    <div class="modal" id="modalLogin">
+        <div class="modal-content">
+            <h2 class="modal-title">🎸 Iniciar Sesión</h2>
+            <div class="input-group">
+                <label>Email:</label>
+                <input type="email" id="loginEmail" placeholder="tu@email.com">
+            </div>
+            <div class="input-group">
+                <label>Contraseña:</label>
+                <input type="password" id="loginPassword" placeholder="••••••">
+            </div>
+            <div class="modal-buttons">
+                <button class="btn btn-primary" id="btnLoginSubmit">Entrar</button>
+                <button class="btn btn-secondary" id="btnLoginCancel">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'https://prestamoshermosillo.mx/Banda/api';
+
+        let gameState = {
+            dinero: 0,
+            dineroTotal: 0,
+            nivel: 1,
+            experiencia: 0,
+            fama: 0,
+            mejora_guitarra: 0,
+            mejora_acordeon: 0,
+            mejora_bajo: 0,
+            mejora_bateria: 0,
+            mejora_teclado: 0,
+            mejora_musicos: 0,
+            mejora_transporte: 0,
+            seguidores_instagram: 0,
+            seguidores_tiktok: 0,
+            seguidores_youtube: 0,
+            resistencia_alcohol: 0
+        };
+
+        let token = localStorage.getItem('token');
+        let colaboracionesRealizadas = [];
+        let misionesCompletadas = [];
+        let autoClickInterval = null;
+        let powerupActivo = null;
+
+        const upgrades = [
+            { id: 'guitarra', name: 'Guitarra', icon: '🎸', baseCost: 100, multiplier: 1.5 },
+            { id: 'acordeon', name: 'Acordeón', icon: '🪗', baseCost: 500, multiplier: 1.5 },
+            { id: 'bajo', name: 'Bajo Sexto', icon: '🎸', baseCost: 2000, multiplier: 1.5 },
+            { id: 'bateria', name: 'Batería', icon: '🥁', baseCost: 5000, multiplier: 1.5 },
+            { id: 'teclado', name: 'Teclado', icon: '🎹', baseCost: 10000, multiplier: 1.5 },
+            { id: 'musicos', name: 'Músicos Extra', icon: '👥', baseCost: 25000, multiplier: 1.5 },
+            { id: 'transporte', name: 'Transporte', icon: '🚐', baseCost: 50000, multiplier: 1.5 }
+        ];
+
+        const misiones = [
+            { id: 1, name: '📸 Historia de Instagram', desc: 'Sube una historia del concierto', reward: 1000, fama: 20, reqNivel: 1 },
+            { id: 2, name: '🎵 Reel Viral en TikTok', desc: 'Haz un reel que se viraliza', reward: 5000, fama: 50, reqNivel: 3 },
+            { id: 3, name: '🎬 Video de YouTube', desc: 'Sube un video oficial', reward: 10000, fama: 100, reqNivel: 5 },
+            { id: 4, name: '🎸 Domina la Guitarra', desc: 'Lleva guitarra al nivel 5', reward: 3000, fama: 30, reqNivel: 2 },
+            { id: 5, name: '🥁 Baterista Experto', desc: 'Lleva batería al nivel 5', reward: 3000, fama: 30, reqNivel: 3 },
+            { id: 6, name: '🎤 Banda Completa', desc: 'Contrata a los 5 miembros', reward: 15000, fama: 150, reqNivel: 6 },
+            { id: 7, name: '⭐ Estrella del Norte', desc: 'Alcanza 100k de fama', reward: 25000, fama: 200, reqNivel: 8 }
+        ];
+
+        const redes = [
+            { id: 'instagram', name: 'Instagram', icon: '📸', acciones: [
+                { name: 'Historia', reward: 500, gana: 100 },
+                { name: 'Reel', reward: 2000, gana: 500 }
+            ]},
+            { id: 'tiktok', name: 'TikTok', icon: '🎵', acciones: [
+                { name: 'Video', reward: 3000, gana: 1000 },
+                { name: 'Dueto', reward: 1000, gana: 300 }
+            ]},
+            { id: 'youtube', name: 'YouTube', icon: '🎬', acciones: [
+                { name: 'Clip', reward: 5000, gana: 2000 },
+                { name: 'Stream', reward: 10000, gana: 5000 }
+            ]}
+        ];
+
+        const powerups = [
+            { id: 'resistencia', name: 'Resistencia al Alcohol', icon: '🍺', desc: 'Evita que el bajista se emborracho', costo: 2000, duracion: 60, prob: 0.7 },
+            { id: 'doble_dinero', name: 'Doble Dinero', icon: '💰', desc: '2x dinero por 30 segundos', costo: 5000, duracion: 30, multi: 2 },
+            { id: 'inspiracion', name: 'Inspiración', icon: '✨', desc: 'Triple XP por 45 segundos', costo: 3000, duracion: 45, xpMulti: 3 }
+        ];
+
+        const eventos = [
+            { name: 'El bajista se emborrachó', icon: '🍺', desc: 'La presentación salió terrible. Pierdes 30% del dinero', penalty: 0.3, chance: 0.1 },
+            { name: 'Lluvia torrencial', icon: '⛈️', desc: 'Equipo mojado. Pierdes 20% del dinero', penalty: 0.2, chance: 0.08 },
+            { name: 'Pelea entre miembros', icon: '😤', desc: 'Mala armonía. Ganas 50% menos', penalty: 0.5, chance: 0.05 },
+            { name: '¡Éxito inesperado!', icon: '🎉', desc: 'La gente te amó. Ganas 50% extra!', bonus: 1.5, chance: 0.15 },
+            { name: '¡Paparazzi!', icon: '📸', desc: 'Saliste en las noticias. Fama +200', fame: 200, chance: 0.1 }
+        ];
+
+        const colaboraciones = [
+            { name: 'Los Bukis', categoria: 'norteno', bonus: 5000, reqNivel: 3 },
+            { name: 'Vicente Fernández', categoria: 'solistas', bonus: 10000, reqNivel: 5 },
+            { name: 'Julión Álvarez', categoria: 'banda', bonus: 7500, reqNivel: 4 },
+            { name: 'Los Tigres del Norte', categoria: 'norteno', bonus: 15000, reqNivel: 8 },
+            { name: 'Banda MS', categoria: 'banda', bonus: 12000, reqNivel: 6 },
+            { name: 'Calibre 50', categoria: 'corridos', bonus: 20000, reqNivel: 10 }
+        ];
+
+        window.onload = () => {
+            if (token) verificarToken();
+            setupNavigation();
+            setupEventListeners();
+            renderUpgrades();
+            renderColaboraciones();
+            renderMisiones();
+            renderRedes();
+            renderPowerups();
+            updateUI();
+            iniciarEventosAleatorios();
+        };
+
+        function setupNavigation() {
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const tabName = btn.dataset.tab;
+                    switchTab(tabName);
+                });
+            });
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+            document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+
+            if (tabName === 'ranking') cargarRanking();
+        }
+
+        function setupEventListeners() {
+            const clickBtn = document.getElementById('clickBtn');
+            const btnLogin = document.getElementById('btnLogin');
+            const btnLoginSubmit = document.getElementById('btnLoginSubmit');
+            const btnLoginCancel = document.getElementById('btnLoginCancel');
+
+            clickBtn.addEventListener('click', handleClick);
+            btnLogin.addEventListener('click', () => openModal('modalLogin'));
+            btnLoginSubmit.addEventListener('click', login);
+            btnLoginCancel.addEventListener('click', () => closeModal('modalLogin'));
+
+            document.getElementById('loginEmail').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') login();
+            });
+            document.getElementById('loginPassword').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') login();
+            });
+
+            document.getElementById('modalLogin').addEventListener('click', (e) => {
+                if (e.target === document.getElementById('modalLogin')) {
+                    closeModal('modalLogin');
+                }
+            });
+        }
+
+        function handleClick() {
+            const ganancia = calcularGananciaPorClick();
+            gameState.dinero += ganancia;
+            gameState.dineroTotal += ganancia;
+            gameState.experiencia += 1;
+            gameState.fama += 0.1;
+
+            mostrarGanancia(ganancia);
+
+            const expNecesaria = gameState.nivel * 100;
+            if (gameState.experiencia >= expNecesaria) {
+                gameState.nivel++;
+                gameState.experiencia = 0;
+                showNotification(`🎉 ¡Subiste al nivel ${gameState.nivel}!`);
+            }
+
+            updateUI();
+            renderUpgrades();
+        }
+
+        function calcularGananciaPorClick() {
+            let base = 1;
+            base += gameState.mejora_guitarra * 2;
+            base += gameState.mejora_acordeon * 5;
+            base += gameState.mejora_bajo * 10;
+            base += gameState.mejora_bateria * 20;
+            base += gameState.mejora_teclado * 50;
+            base += gameState.mejora_musicos * 100;
+            base += gameState.mejora_transporte * 200;
+            
+            if (powerupActivo === 'doble_dinero') {
+                base *= 2;
+            }
+            
+            return Math.floor(base);
+        }
+
+        function mostrarGanancia(amount) {
+            const btn = document.getElementById('clickBtn');
+            const span = document.createElement('span');
+            span.textContent = `+${amount}`;
+            span.style.cssText = `
+                position: absolute;
+                color: #4caf50;
+                font-weight: bold;
+                font-size: 22px;
+                animation: floatUp 1s ease-out;
+                pointer-events: none;
+                left: 50%;
+                transform: translateX(-50%);
+            `;
+            btn.parentElement.appendChild(span);
+            setTimeout(() => span.remove(), 1000);
+        }
+
+        function comprarMejora(id) {
+            const upgrade = upgrades.find(u => u.id === id);
+            const nivelActual = gameState[`mejora_${id}`];
+            const costo = Math.floor(upgrade.baseCost * Math.pow(upgrade.multiplier, nivelActual));
+
+            if (gameState.dinero >= costo && nivelActual < 10) {
+                gameState.dinero -= costo;
+                gameState[`mejora_${id}`]++;
+                showNotification(`🎉 ¡Mejoraste ${upgrade.name}!`);
+                updateUI();
+                renderUpgrades();
+                verificarBandaCompleta();
+            } else if (nivelActual >= 10) {
+                showNotification('⚠️ ¡Mejora maxeada!');
+            } else {
+                showNotification('⚠️ No tienes suficiente dinero');
+            }
+        }
+
+        function verificarBandaCompleta() {
+            const bandaCompleta = gameState.mejora_acordeon >= 1 && 
+                                  gameState.mejora_bajo >= 1 && 
+                                  gameState.mejora_bateria >= 1 && 
+                                  gameState.mejora_teclado >= 1 && 
+                                  gameState.mejora_musicos >= 1;
+            
+            const autoclickInfo = document.getElementById('autoclickInfo');
+            
+            if (bandaCompleta && !autoClickInterval) {
+                autoclickInfo.classList.add('active');
+                autoclickInfo.innerHTML = `
+                    <div style="font-size: 18px;">⚡ AUTOCLICK ACTIVADO</div>
+                    <div style="font-size: 12px; margin-top: 5px; opacity: 0.7;">Ganas dinero automáticamente</div>
+                `;
+                iniciarAutoClick();
+                showNotification('⚡ ¡Banda completa! Autoclick activado');
+            } else if (!bandaCompleta && autoClickInterval) {
+                clearInterval(autoClickInterval);
+                autoClickInterval = null;
+                autoclickInfo.classList.remove('active');
+                autoclickInfo.innerHTML = `
+                    <div style="font-size: 12px;">Banda Incompleta</div>
+                    <div style="font-size: 14px; margin-top: 5px; opacity: 0.7;">Necesita 6 miembros para autoclick</div>
+                `;
+            }
+
+            document.getElementById('member-acordeon').classList.toggle('active', gameState.mejora_acordeon >= 1);
+            document.getElementById('member-bajo').classList.toggle('active', gameState.mejora_bajo >= 1);
+            document.getElementById('member-bateria').classList.toggle('active', gameState.mejora_bateria >= 1);
+            document.getElementById('member-teclado').classList.toggle('active', gameState.mejora_teclado >= 1);
+            document.getElementById('member-musicos').classList.toggle('active', gameState.mejora_musicos >= 1);
+        }
+
+        function iniciarAutoClick() {
+            if (autoClickInterval) return;
+            autoClickInterval = setInterval(() => {
+                const ganancia = calcularGananciaPorClick() * 5;
+                gameState.dinero += ganancia;
+                gameState.dineroTotal += ganancia;
+                showNotification(`💰 +${ganancia} (Autoclick)`);
+                updateUI();
+            }, 3000);
+        }
+
+        function renderMisiones() {
+            const container = document.getElementById('misionesContainer');
+            container.innerHTML = '';
+            
+            misiones.forEach(mision => {
+                const completada = misionesCompletadas.includes(mision.id);
+                const locked = gameState.nivel < mision.reqNivel;
+                let cumpleRequisito = false;
+
+                if (mision.id === 4) cumpleRequisito = gameState.mejora_guitarra >= 5;
+                if (mision.id === 5) cumpleRequisito = gameState.mejora_bateria >= 5;
+                if (mision.id === 6) cumpleRequisito = gameState.mejora_acordeon >= 1 && gameState.mejora_bajo >= 1;
+                if (mision.id === 7) cumpleRequisito = gameState.fama >= 100000;
+                if (mision.id <= 3) cumpleRequisito = true;
+
+                const div = document.createElement('div');
+                div.className = `mission-item ${completada ? 'completed' : ''} ${locked ? 'locked' : ''}`;
+                div.innerHTML = `
+                    <div class="mission-header">
+                        <span class="mission-icon">${mision.name.split(' ')[0]}</span>
+                        <div class="mission-info">
+                            <div class="mission-name">${mision.name}</div>
+                            <div class="mission-desc">${mision.desc}</div>
+                            <div class="mission-reward">💰 ${mision.reward.toLocaleString()} | ⭐ +${mision.fama} fama</div>
+                        </div>
+                        <button class="mission-btn" ${completada || locked || !cumpleRequisito ? 'disabled' : ''}>
+                            ${completada ? '✅' : 'Hacer'}
+                        </button>
+                    </div>
+                `;
+                
+                const btn = div.querySelector('.mission-btn');
+                btn.addEventListener('click', () => completarMision(mision));
+                
+                container.appendChild(div);
+            });
+        }
+
+        function completarMision(mision) {
+            if (!misionesCompletadas.includes(mision.id)) {
+                gameState.dinero += mision.reward;
+                gameState.dineroTotal += mision.reward;
+                gameState.fama += mision.fama;
+                misionesCompletadas.push(mision.id);
+                showNotification(`🎉 ¡Misión completada! +${mision.reward}`);
+                updateUI();
+                renderMisiones();
+            }
+        }
+
+        function renderRedes() {
+            const container = document.getElementById('redesContainer');
+            container.innerHTML = '';
+            
+            redes.forEach(red => {
+                const div = document.createElement('div');
+                div.className = 'social-item';
+                div.innerHTML = `
+                    <div class="social-header">
+                        <span class="social-icon">${red.icon}</span>
+                        <span class="social-name">${red.name}</span>
+                    </div>
+                    <div class="social-stats">
+                        <div class="social-stat">👥 ${gameState[`seguidores_${red.id}`].toLocaleString()} seguidores</div>
+                        <div class="social-stat">📊 Engagement: ${Math.floor(Math.random() * 100)}%</div>
+                    </div>
+                    <div class="social-actions">
+                        ${red.acciones.map(accion => `
+                            <button class="social-btn">
+                                ${accion.name}
+                            </button>
+                        `).join('')}
+                    </div>
+                `;
+                
+                const botones = div.querySelectorAll('.social-btn');
+                botones.forEach((btn, idx) => {
+                    btn.addEventListener('click', () => {
+                        const accion = red.acciones[idx];
+                        gameState.dinero += accion.reward;
+                        gameState.dineroTotal += accion.reward;
+                        gameState[`seguidores_${red.id}`] += accion.gana;
+                        gameState.fama += accion.gana / 10;
+                        showNotification(`${red.icon} +${accion.reward} | +${accion.gana} ${red.name}`);
+                        updateUI();
+                        renderRedes();
+                    });
+                });
+                
+                container.appendChild(div);
+            });
+        }
+
+        function renderPowerups() {
+            const container = document.getElementById('powerupsContainer');
+            container.innerHTML = '';
+            
+            powerups.forEach(power => {
+                const div = document.createElement('div');
+                div.className = 'powerup-item';
+                div.innerHTML = `
+                    <div class="powerup-info">
+                        <div class="powerup-name">
+                            ${power.icon} ${power.name}
+                        </div>
+                        <div class="powerup-desc">${power.desc}</div>
+                        <div class="powerup-timer" id="timer-${power.id}"></div>
+                    </div>
+                    <button class="powerup-btn" id="btn-${power.id}" ${gameState.dinero < power.costo ? 'disabled' : ''}>
+                        ${power.costo.toLocaleString()}
+                    </button>
+                `;
+                
+                const btn = div.querySelector(`#btn-${power.id}`);
+                btn.addEventListener('click', () => activarPowerup(power));
+                
+                container.appendChild(div);
+            });
+        }
+
+        function activarPowerup(power) {
+            if (gameState.dinero >= power.costo) {
+                gameState.dinero -= power.costo;
+                powerupActivo = power.id;
+                showNotification(`⚡ ${power.name} activado por ${power.duracion}s`);
+                
+                let tiempoRestante = power.duracion;
+                const timerEl = document.getElementById(`timer-${power.id}`);
+                
+                const interval = setInterval(() => {
+                    tiempoRestante--;
+                    if (timerEl) {
+                        timerEl.textContent = `⏱️ ${tiempoRestante}s restantes`;
+                    }
+                    
+                    if (tiempoRestante <= 0) {
+                        clearInterval(interval);
+                        powerupActivo = null;
+                        if (timerEl) timerEl.textContent = '';
+                    }
+                }, 1000);
+                
+                updateUI();
+                renderPowerups();
+            }
+        }
+
+        function iniciarEventosAleatorios() {
+            setInterval(() => {
+                const evento = eventos[Math.floor(Math.random() * eventos.length)];
+                
+                if (Math.random() < evento.chance) {
+                    mostrarEvento(evento);
+                }
+            }, 15000);
+        }
+
+        function mostrarEvento(evento) {
+            const popup = document.createElement('div');
+            popup.className = 'event-popup';
+            popup.innerHTML = `
+                <div class="event-icon">${evento.icon}</div>
+                <div class="event-title">${evento.name}</div>
+                <div class="event-desc">${evento.desc}</div>
+                <div class="event-buttons">
+                    <button style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none; color: white; cursor: pointer; font-weight: bold; border-radius: 8px; padding: 10px;">
+                        Aceptar
+                    </button>
+                </div>
+            `;
+            
+            document.body.appendChild(popup);
+            
+            if (evento.penalty) {
+                const perdida = gameState.dinero * evento.penalty;
+                gameState.dinero -= perdida;
+                showNotification(`💸 Perdiste ${Math.floor(perdida)}`);
+            }
+            
+            if (evento.bonus) {
+                const ganancia = gameState.dinero * (evento.bonus - 1);
+                gameState.dinero += ganancia;
+                showNotification(`💰 ¡Ganaste ${Math.floor(ganancia)} extra!`);
+            }
+            
+            if (evento.fame) {
+                gameState.fama += evento.fame;
+                showNotification(`⭐ +${evento.fame} fama`);
+            }
+            
+            popup.querySelector('button').addEventListener('click', () => {
+                popup.remove();
+            });
+            
+            setTimeout(() => popup.remove(), 8000);
+            updateUI();
+        }
+
+        function renderUpgrades() {
+            const container = document.getElementById('upgradesContainer');
+            container.innerHTML = '';
+            
+            upgrades.forEach(upgrade => {
+                const nivelActual = gameState[`mejora_${upgrade.id}`];
+                const costo = Math.floor(upgrade.baseCost * Math.pow(upgrade.multiplier, nivelActual));
+                const maxed = nivelActual >= 10;
+                const canBuy = gameState.dinero >= costo && !maxed;
+
+                const div = document.createElement('div');
+                div.className = 'upgrade-item';
+                div.innerHTML = `
+                    <div class="upgrade-info">
+                        <div class="upgrade-name">
+                            ${upgrade.icon} ${upgrade.name}
+                        </div>
+                        <div class="upgrade-level">Nivel ${nivelActual}/10</div>
+                    </div>
+                    <button class="upgrade-cost" ${!canBuy ? 'disabled' : ''}>
+                        ${maxed ? 'MAX' : `${costo.toLocaleString()}`}
+                    </button>
+                `;
+                
+                const btn = div.querySelector('.upgrade-cost');
+                btn.addEventListener('click', () => comprarMejora(upgrade.id));
+                
+                container.appendChild(div);
+            });
+        }
+
+        function renderColaboraciones() {
+            const container = document.getElementById('colaboracionesContainer');
+            container.innerHTML = '';
+            
+            colaboraciones.forEach(colab => {
+                const locked = gameState.nivel < colab.reqNivel;
+                const done = colaboracionesRealizadas.includes(colab.name);
+
+                const div = document.createElement('div');
+                div.className = `colab-item ${locked ? 'locked' : ''} ${done ? 'completed' : ''}`;
+                div.innerHTML = `
+                    <div class="colab-name">🎤 ${colab.name}</div>
+                    <div class="colab-info">
+                        <span class="colab-bonus">${done ? '✅ Completado' : `+${colab.bonus.toLocaleString()}`}</span>
+                        <span class="colab-status">${locked ? `Nivel ${colab.reqNivel}` : ''}</span>
+                    </div>
+                `;
+                
+                if (!locked && !done) {
+                    div.style.cursor = 'pointer';
+                    div.addEventListener('click', () => realizarColaboracion(colab));
+                }
+                
+                container.appendChild(div);
+            });
+        }
+
+        function realizarColaboracion(colab) {
+            if (gameState.nivel >= colab.reqNivel && !colaboracionesRealizadas.includes(colab.name)) {
+                gameState.dinero += colab.bonus;
+                gameState.dineroTotal += colab.bonus;
+                gameState.fama += 50;
+                colaboracionesRealizadas.push(colab.name);
+                showNotification(`🤝 ¡Colaboraste con ${colab.name}!`);
+                renderColaboraciones();
+                updateUI();
+            }
+        }
+
+        function cargarRanking() {
+            const container = document.getElementById('rankingContainer');
+            container.innerHTML = '<p style="text-align:center; opacity:0.7; padding: 20px;">Cargando ranking...</p>';
+
+            fetch(`${API_BASE}/ranking.php`)
+                .then(r => r.json())
+                .then(data => {
+                    if (data.success && data.ranking) {
+                        container.innerHTML = data.ranking.map((jugador, index) => {
+                            let posClass = '';
+                            if (index === 0) posClass = 'gold';
+                            else if (index === 1) posClass = 'silver';
+                            else if (index === 2) posClass = 'bronze';
+
+                            return `
+                                <div class="ranking-item">
+                                    <span class="ranking-pos ${posClass}">#${index + 1}</span>
+                                    <div class="ranking-info">
+                                        <div class="ranking-name">${jugador.banda_nombre}</div>
+                                        <div class="ranking-stats">Nivel ${jugador.nivel}</div>
+                                    </div>
+                                    <div class="ranking-value">${parseInt(jugador.dinero_total).toLocaleString()}</div>
+                                </div>
+                            `;
+                        }).join('');
+                    } else {
+                        container.innerHTML = '<p style="text-align:center; opacity:0.7; padding: 20px;">No hay datos</p>';
+                    }
+                })
+                .catch(err => {
+                    console.error('Error:', err);
+                    container.innerHTML = '<p style="text-align:center; opacity:0.7; padding: 20px;">Error al cargar</p>';
+                });
+        }
+
+        function updateUI() {
+            document.getElementById('dinero').textContent = Math.floor(gameState.dinero).toLocaleString();
+            document.getElementById('nivel').textContent = gameState.nivel;
+            document.getElementById('fama').textContent = Math.floor(gameState.fama);
+            document.getElementById('dineroTotal').textContent = `${Math.floor(gameState.dineroTotal).toLocaleString()}`;
+            document.getElementById('perClick').textContent = calcularGananciaPorClick();
+
+            const expNecesaria = gameState.nivel * 100;
+            const progreso = (gameState.experiencia / expNecesaria) * 100;
+            document.getElementById('progressFill').style.width = progreso + '%';
+            document.getElementById('expText').textContent = `${Math.floor(gameState.experiencia)}/${expNecesaria} XP`;
+        }
+
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        function showNotification(message) {
+            const notif = document.createElement('div');
+            notif.className = 'notification';
+            notif.textContent = message;
+            document.body.appendChild(notif);
+            setTimeout(() => notif.remove(), 3500);
+        }
+
+        async function login() {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+
+            if (!email || !password) {
+                showNotification('⚠️ Completa todos los campos');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/auth.php?action=login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    token = data.token;
+                    localStorage.setItem('token', token);
+                    const nombreBanda = data.usuario?.nombre_banda || 'Banda';
+                    document.getElementById('bandaName').textContent = nombreBanda;
+                    showNotification(`🎸 ¡Bienvenido, ${nombreBanda}!`);
+                    closeModal('modalLogin');
+                    cargarProgreso();
+                    iniciarAutoGuardado();
+                } else {
+                    showNotification(`⚠️ ${data.error || 'Error al iniciar sesión'}`);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showNotification('⚠️ Error de conexión');
+            }
+        }
+
+        async function verificarToken() {
+            try {
+                const response = await fetch(`${API_BASE}/auth.php?action=verificar`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    const nombreBanda = data.usuario?.nombre_banda || 'Banda';
+                    document.getElementById('bandaName').textContent = nombreBanda;
+                    cargarProgreso();
+                    iniciarAutoGuardado();
+                } else {
+                    localStorage.removeItem('token');
+                    token = null;
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                localStorage.removeItem('token');
+                token = null;
+            }
+        }
+
+        async function cargarProgreso() {
+            if (!token) return;
+
+            try {
+                const response = await fetch(`${API_BASE}/progreso.php`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                const data = await response.json();
+
+                if (data.success && data.progreso) {
+                    Object.keys(data.progreso).forEach(key => {
+                        if (gameState.hasOwnProperty(key)) {
+                            gameState[key] = parseFloat(data.progreso[key]) || 0;
+                        }
+                    });
+                    
+                    if (data.colaboraciones) {
+                        colaboracionesRealizadas = data.colaboraciones.map(c => c.artista_nombre);
+                    }
+                    updateUI();
+                    renderUpgrades();
+                    renderColaboraciones();
+                    renderMisiones();
+                    renderRedes();
+                    renderPowerups();
+                    verificarBandaCompleta();
+                }
+            } catch (error) {
+                console.error('Error cargando progreso:', error);
+            }
+        }
+
+        async function guardarProgreso() {
+            if (!token) return;
+
+            try {
+                await fetch(`${API_BASE}/progreso.php`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(gameState)
+                });
+            } catch (error) {
+                console.error('Error guardando progreso:', error);
+            }
+        }
+
+        function iniciarAutoGuardado() {
+            setInterval(() => {
+                if (token) guardarProgreso();
+            }, 30000);
+        }
+
+        window.addEventListener('beforeunload', () => {
+            if (token) guardarProgreso();
+        });
+    </script>
+</body>
+</html>
